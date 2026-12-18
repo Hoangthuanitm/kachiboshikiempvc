@@ -544,7 +544,7 @@ main.wrap:has(> #tab-check:not([hidden]) .dayt){max-width:1240px}
 .khe{grid-column:1/-1;background:#FBE0DD;color:#8f1d16;font-weight:600;border-radius:10px;padding:10px 14px}.khe:empty{display:none}
 @media (max-width:560px){.khm{padding:0;align-items:flex-end}.khx{border-radius:16px 16px 0 0;max-height:94vh;max-height:94dvh}.khf{grid-template-columns:minmax(0,1fr)}.khb{padding:14px 12px calc(16px + env(safe-area-inset-bottom))}.kht h2{font-size:18px}.kht div{font-size:15px}}
 .khx.inl{width:100%;max-height:none;border:1px solid #d3dad5;border-radius:14px}.khx.inl .khb{overflow:visible}
-.khtab.on{background:#EDE34C!important;color:#23310f!important}.khtab.on .badge{background:#bb261e;color:#fff}
+#tabs .khtab.on{background:#EDE34C!important;color:#23310f!important}#tabs .khtab.on .badge{background:#bb261e;color:#fff}
 main.wrap:has(> #tab-khplan:not([hidden])){max-width:1100px}
 @media print{#khbar,.khm{display:none!important}}
 </style>
@@ -577,7 +577,7 @@ main.wrap:has(> #tab-khplan:not([hidden])){max-width:1100px}
   <section id="tab-incident" hidden></section>
 </main>
 <div id="toast" hidden></div>
-<div class="ver">Phiên bản 18/12/2026 08:30</div>
+<div class="ver">Phiên bản 18/12/2026 08:50</div>
 
 <script>
 (function(){
@@ -661,7 +661,7 @@ const DOW = {vi:["Chủ nhật","Thứ hai","Thứ ba","Thứ tư","Thứ năm",
 const DEFAULT_TIMES = {S:{from:"06:00", due:"07:45"}, C:{from:"12:00", due:"13:15"}};
 const DEFAULT_MACHINES = [{id:"m1", name:"Máy in sấy PVC 1"}, {id:"m2", name:"Máy in sấy PVC 2"}, {id:"m3", name:"Máy in sấy PVC 3"}, {id:"m5", name:"Máy in PVC logo"}, {id:"m4", name:"Máy in PVC tự động", two:true}];
 /* Chỉ tổ trưởng duyệt phiếu. Admin phân công, quản lý tài khoản, xem tổng hợp và cài đặt. */
-const TABS = {admin:["approve","accounts","report","settings"], manager:["approve","daily","accounts","report","settings"], leader:["approve","daily","incident","report","times"], device:["khplan","check"], worker:[], director:["guide","approve","report"]};
+const TABS = {admin:["khplan","approve","accounts","report","settings"], manager:["khplan","approve","daily","accounts","report","settings"], leader:["approve","daily","incident","report","times"], device:["khplan","check"], worker:[], director:["guide","khplan","approve","report"]};
 const TAB_LABEL = {guide:"Hướng dẫn", daily:"Báo cáo sản xuất", khplan:"Kế hoạch", check:"Kiểm máy", approve:"Duyệt", assign:"Phân công", accounts:"Tài khoản", report:"Tổng hợp tháng", settings:"Cài đặt", times:"Giờ quy định", incident:"Báo cáo sự cố"};
 const ROLE_LABEL = {admin:"Admin", manager:"Quản đốc", leader:"Tổ trưởng", device:"iPad của máy", worker:"Công nhân", director:"Giám đốc"};
 
@@ -1064,7 +1064,7 @@ const newSalt = () => [...crypto.getRandomValues(new Uint8Array(8))].map(x => x.
 /* ---------- shell ---------- */
 function render(){
   const tabs = S.me ? TABS[S.me.role]||[] : [];
-  if(S.me && !tabs.includes(S.tab)) S.tab = tabs.includes("check") ? "check" : tabs[0];
+  if(S.me && !tabs.includes(S.tab)) S.tab = tabs.find(t => t!=="khplan");
   const ja = S.lang==="ja";
   $("#brand").innerHTML = '<h1'+(ja?' style="font-family:var(--jp)"':'')+'>'+(ja?"PVC加工機チェック・品質管理":"Kiểm tra máy và QLCL in PVC")+'</h1><div class="jp">'+(ja?"Kiểm tra máy và QLCL in PVC":"PVC加工機チェック・品質管理")+'</div>';
   $("#who").innerHTML = (S.me ? '<span class="role">'+esc(meName())+' · '+roleL(S.me.dir ? "director" : S.me.role)+'</span>' : '')+(S.me && S.me.role==="device" && S.op ? '<span class="role op">'+esc(S.op.name)+'</span>' : '')+(S.me && S.me.dir ? '<span class="role">👁 '+T("Chỉ xem")+'</span><label class="vsel">'+T("Xem như")+'<select id="viewAs">'+viewOpts()+'</select></label>' : '')
@@ -1098,7 +1098,7 @@ $("#who").addEventListener("change", e => { if(e.target.id!=="viewAs" || !S.me |
   S.viewAs = e.target.value; lsSet("pvc_view", S.viewAs); S.me = dirView(S.me.dirId, a);
   S.op = null; S.opPick = null; S.pinEdit = false; S.form.dirty = S.dform.dirty = S.sform.dirty = false; S.dform.key = ""; S.editAcc = null;
   S.apTabUser = false; S.apOpen = null; S.pok = S.returning = S.fret = null; S.kom = null; S.kdel = null;
-  S.tab = S.me.role==="device" ? "check" : (TABS[S.me.role]||[])[0]; lsSet("pvc_tab", S.tab); if(document.activeElement) document.activeElement.blur();
+  S.tab = (TABS[S.me.role]||[]).find(t => t!=="khplan"); lsSet("pvc_tab", S.tab); if(document.activeElement) document.activeElement.blur();
   render(); if(S.tab==="report"){ renderReport(); loadReport(); } window.scrollTo(0,0); });
 $("#who").addEventListener("click", e => {
   if(e.target.id==="logout"){ S.viewAs = ""; lsSet("pvc_view", ""); S.op = null; S.opPick = null; S.me = null; S.dform.dirty = S.sform.dirty = false; S.dform.key = ""; lsSet("pvc_session", null); S.form.dirty=false; render(); }
@@ -2871,7 +2871,7 @@ const KHM = A => {
   const AN = {may:"Cuốn biên", pvc1:"PVC 1", pvc2:"PVC 2", pvc3:"PVC 3", pvclg:"PVC logo", pvctd:"PVC tự động", cs1:"Cao su 1", cs2:"Cao su 2", cs3:"Cao su 3"}, FL = {keo:"Quét keo đầu ngón", logo:"Có logo", xu:"Chà xù/in 2 mặt"}, FK = Object.keys(FL);
   const J = {"Cuốn biên":"縁かがり","PVC logo":"PVCロゴ","PVC tự động":"PVC自動","Cao su 1":"ゴム 1","Cao su 2":"ゴム 2","Cao su 3":"ゴム 3","Tên sản phẩm":"製品名","Mã hàng":"品番","Số lượng (tá)":"数量（打）","Quét keo đầu ngón":"指先接着","Có logo":"ロゴ有","Chà xù/in 2 mặt":"起毛／両面加工","Số ngày thực hiện (ngày)":"所要日数（日）","Ghi chú":"備考","Tổng số ngày":"合計日数",
     "Kế hoạch sản xuất":"生産計画","Kế hoạch sản xuất tổ {a}":"生産計画　{a}班","Từ":"","đến":"～","({n} ngày)":"（{n}日間）","Có kế hoạch mới":"新しい計画があります","Kế hoạch đã thay đổi":"計画が変更されました","Kế hoạch đã huỷ":"計画が取り消されました","Quản đốc đã bỏ toàn bộ kế hoạch của tuần này.":"工場長がこの週の計画をすべて取り消しました。","Tuần này":"今週","Tuần sau":"来週","Tuần {d}":"{d}の週","Xem và xác nhận":"確認する","Xem":"見る","{n} đã xác nhận {t}":"{n} 確認済み {t}","Chờ tổ trưởng xác nhận":"班長の確認待ち","{n} khu vực chờ tổ trưởng xác nhận":"{n}班が班長の確認待ち","Tổ trưởng đã xác nhận đủ":"全班 確認済み","{n} gửi lúc {t}":"{n} 送信 {t}",
-    "Tổ trưởng xác nhận":"確認する班長","— Chọn tên —":"— 名前を選択 —","Mã PIN":"PIN","Mật khẩu tài khoản":"アカウントのパスワード","Xác nhận đã nhận kế hoạch":"計画の受領を確認","Đang lưu…":"保存中…","Hãy chọn tên tổ trưởng.":"班長を選択してください。","Hãy nhập mã PIN.":"PINを入力してください。","Hãy nhập mật khẩu.":"パスワードを入力してください。","Sai mã PIN. Kế hoạch chưa được xác nhận.":"PINが違います。計画はまだ確認されていません。","Sai mật khẩu. Kế hoạch chưa được xác nhận.":"パスワードが違います。計画はまだ確認されていません。","Nhập sai nhiều lần. Chờ 1 phút rồi thử lại.":"入力ミスが続きました。1分後に再試行してください。","Quản đốc vừa sửa kế hoạch. Hãy xem lại bảng rồi xác nhận.":"工場長が計画を修正しました。表を見直してから確認してください。","{a}: {n} đã xác nhận kế hoạch.":"{a}：{n}が計画を確認しました。","Đã lưu xác nhận. Có mạng sẽ tự gửi cho quản đốc.":"確認を保存しました。接続後に自動送信します。","Chưa lưu được xác nhận. Kiểm tra mạng rồi thử lại.":"確認を保存できません。通信を確認してください。","Firestore từ chối. Cần mở quyền cho collection {c}.":"Firestoreに拒否されました。コレクション {c} の権限を設定してください。","Khu vực này chưa có tổ trưởng phụ trách. Quản đốc gán tổ trưởng trong phần Tài khoản.":"この班の担当班長が未設定です。工場長がアカウント画面で設定してください。","Đóng":"閉じる","Chưa có kế hoạch cho tuần này và tuần sau.":"今週と来週の計画はまだありません。","Đang chờ quản đốc gửi kế hoạch.":"工場長からの計画をお待ちください。",
+    "Tổ trưởng xác nhận":"確認する班長","— Chọn tên —":"— 名前を選択 —","Mã PIN":"PIN","Mật khẩu tài khoản":"アカウントのパスワード","Xác nhận đã nhận kế hoạch":"計画の受領を確認","Đang lưu…":"保存中…","Hãy chọn tên tổ trưởng.":"班長を選択してください。","Hãy nhập mã PIN.":"PINを入力してください。","Hãy nhập mật khẩu.":"パスワードを入力してください。","Sai mã PIN. Kế hoạch chưa được xác nhận.":"PINが違います。計画はまだ確認されていません。","Sai mật khẩu. Kế hoạch chưa được xác nhận.":"パスワードが違います。計画はまだ確認されていません。","Nhập sai nhiều lần. Chờ 1 phút rồi thử lại.":"入力ミスが続きました。1分後に再試行してください。","Quản đốc vừa sửa kế hoạch. Hãy xem lại bảng rồi xác nhận.":"工場長が計画を修正しました。表を見直してから確認してください。","{a}: {n} đã xác nhận kế hoạch.":"{a}：{n}が計画を確認しました。","Đã lưu xác nhận. Có mạng sẽ tự gửi cho quản đốc.":"確認を保存しました。接続後に自動送信します。","Chưa lưu được xác nhận. Kiểm tra mạng rồi thử lại.":"確認を保存できません。通信を確認してください。","Firestore từ chối. Cần mở quyền cho collection {c}.":"Firestoreに拒否されました。コレクション {c} の権限を設定してください。","Khu vực này chưa có tổ trưởng phụ trách. Quản đốc gán tổ trưởng trong phần Tài khoản.":"この班の担当班長が未設定です。工場長がアカウント画面で設定してください。","Đóng":"閉じる","Đang tải kế hoạch…":"計画を読み込み中…","Chưa kết nối được máy chủ kế hoạch. Kiểm tra mạng rồi tải lại trang.":"計画サーバーに接続できません。通信を確認して再読み込みしてください。","Chưa có máy nào khớp với khu vực trong app Kế hoạch.":"計画アプリの班に対応する機械がありません。","Chưa có kế hoạch cho tuần này và tuần sau.":"今週と来週の計画はまだありません。",
     "Thêm {p}: {n}":"追加 {p}：{n}","Bỏ {p}":"取消 {p}","{p}: {o} đổi thành {n}":"{p}：{o} → {n}","{p}: đổi yêu cầu hoặc ghi chú":"{p}：条件・備考の変更","Ngày làm: {o} đổi thành {n}":"稼働日：{o} → {n}","tá":"打","đôi":"双"};
   const T = (s, v) => { let r = A.lang()==="ja" ? (J[s] ?? s) : s; if(v) r = r.replace(/\{(\w+)\}/g, (m, k) => v[k] ?? m); return r; };
   const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -2879,16 +2879,16 @@ const KHM = A => {
   const monday = () => { const t = ymd(new Date()); return add(t, -((pd(t).getDay()+6)%7)); }, dm = s => s.slice(8)+"/"+s.slice(5,7), dmy = s => dm(s)+"/"+s.slice(0,4), dow = s => { const i = pd(s).getDay(); return A.lang()==="ja" ? "日月火水木金土"[i] : i ? "T"+(i+1) : "CN"; }, tm = t => { const d = new Date(t); return p2(d.getHours())+":"+p2(d.getMinutes())+" "+p2(d.getDate())+"/"+p2(d.getMonth()+1); };
   const num = n => n==null || isNaN(n) ? "" : Number(n).toLocaleString("en-US",{maximumFractionDigits:2}), okd = n => typeof n==="number" && n>0, qt = q => { const n = Math.round((q||0)*12), a = Math.floor(n/12), b = n%12; return [a||!b ? a.toLocaleString("en-US")+" "+T("tá") : "", b ? b+" "+T("đôi") : ""].filter(Boolean).join(" "); };
   const fx = r => r.f || {}, sp = P => P.span || [0,5], done = P => !!(P.ack && P.ack.ver===P.ver), range = (w, s) => dm(add(w,s[0]))+" – "+dm(add(w,s[1]));
-  let DB = null, KEY = "", UN = [], PL = {}, ERR = "", D = null, fail = 0, lock = 0, retry = 0, SG = "";
+  let BAD = false, T0 = Date.now(), WAIT = new Set(), DB = null, KEY = "", UN = [], PL = {}, ERR = "", D = null, fail = 0, lock = 0, retry = 0, SG = "";
 
   async function init(){ if(DB) return;
-    try{ const app = firebase.initializeApp(CFG, "kehoach"), fs = app.firestore(); try{ await fs.enablePersistence({synchronizeTabs:true}); }catch(e){} DB = fs; }catch(e){ console.warn("kehoach", e); return; }
-    sync(); setInterval(() => { if(ERR && Date.now()>retry) KEY = ""; sync(); }, 60000); }
+    try{ const app = firebase.initializeApp(CFG, "kehoach"), fs = app.firestore(); try{ await fs.enablePersistence({synchronizeTabs:true}); }catch(e){} DB = fs; }catch(e){ console.warn("kehoach", e); BAD = true; paint(); return; }
+    sync(); setTimeout(paint, 12000); setInterval(() => { if(ERR && Date.now()>retry) KEY = ""; sync(); }, 60000); }
   /* Chỉ nghe đúng khu vực của người đang đăng nhập, tuần này và tuần sau; đổi người, đổi máy hoặc sang tuần mới thì nghe lại */
   function sync(){ if(!DB) return; const ar = A.areas(), k = ar.length ? A.me()+"|"+ar.join(",")+"|"+monday() : ""; if(k===KEY) return; const other = KEY.split("|")[0]!==k.split("|")[0];
-    KEY = k; UN.forEach(u => { try{ u(); }catch(e){} }); UN = []; PL = {}; ERR = ""; if(D && (!k || other)) close();
-    if(k) [monday(), add(monday(),7)].forEach(w => ar.forEach(a => { const id = w+"_"+a;
-      UN.push(DB.collection(CN).doc("plan_"+id).onSnapshot(s => { const d = s.exists ? s.data() : null; if(d && d.ver && Array.isArray(d.rows)) PL[id] = d; else delete PL[id]; ERR = ""; changed(id); },
+    KEY = k; UN.forEach(u => { try{ u(); }catch(e){} }); UN = []; PL = {}; ERR = ""; WAIT = new Set(); T0 = Date.now(); if(D && (!k || other)) close();
+    if(k) [monday(), add(monday(),7)].forEach(w => ar.forEach(a => { const id = w+"_"+a; let was; WAIT.add(id);
+      UN.push(DB.collection(CN).doc("plan_"+id).onSnapshot({includeMetadataChanges:true}, s => { const d = s.exists ? s.data() : null, j = JSON.stringify(d); if(s.metadata.fromCache) WAIT.add(id); else WAIT.delete(id); if(j===was) return paint(); was = j; if(d && d.ver && Array.isArray(d.rows)) PL[id] = d; else delete PL[id]; ERR = ""; changed(id); },
         e => { ERR = e && e.code || "x"; retry = Date.now()+300000; console.warn("kehoach", ERR); paint(); })); }));
     paint(); }
   function changed(id){ paint(); if(!D || D.busy) return; if(D.id===id && PL[id] && PL[id].ver!==D.ver){ const was = D.ver; show(id, D.who); if(was && !done(PL[id])) err(T("Quản đốc vừa sửa kế hoạch. Hãy xem lại bảng rồi xác nhận.")); } else if(D.id===id && !PL[id]) close(); else if(!typing()) draw(); }
@@ -2897,8 +2897,10 @@ const KHM = A => {
   const wk = w => w===monday() ? T("Tuần này") : w===add(monday(),7) ? T("Tuần sau") : T("Tuần {d}",{d:dm(w)}), ttl = P => T(!P.rows.length ? "Kế hoạch đã huỷ" : P.ack ? "Kế hoạch đã thay đổi" : "Có kế hoạch mới");
 
   /* Khung trên đầu trang: vàng khi có việc cần xác nhận, trắng khi chỉ để xem lại */
+  /* Chưa có gì để hiện thì nói rõ vì sao, không im lặng */
+  const why = () => ERR==="permission-denied" ? T("Firestore từ chối. Cần mở quyền cho collection {c}.",{c:CN}) : ERR || BAD || (Date.now()-T0>10000 && (WAIT.size || !DB)) ? T("Chưa kết nối được máy chủ kế hoạch. Kiểm tra mạng rồi tải lại trang.") : !A.areas().length ? T("Chưa có máy nào khớp với khu vực trong app Kế hoạch.") : WAIT.size || !DB ? T("Đang tải kế hoạch…") : T("Chưa có kế hoạch cho tuần này và tuần sau.");
   function bar(){ const L = ids(), can = A.canAck(), todo = L.filter(i => !done(PL[i]));
-    if(!L.length) return ERR==="permission-denied" && can ? '<div class="khc"><span><b>'+T("Kế hoạch sản xuất")+'</b><small>'+esc(T("Firestore từ chối. Cần mở quyền cho collection {c}.",{c:CN}))+'</small></span></div>' : "";
+    if(!L.length) return A.me() ? '<div class="khc" style="cursor:default"><span><b>'+T("Kế hoạch sản xuất")+'</b><small>'+esc(why())+'</small></span></div>' : "";
     const one = (i, cls) => { const P = PL[i], w = i.slice(0,10), a = T(AN[i.slice(11)]); return '<button type="button" class="khc '+cls+'" data-kh="'+i+'"><span><b>'+(cls ? ttl(P) : T("Kế hoạch sản xuất"))+' · '+esc(a)+'</b><small>'+wk(w)+', '+range(w,sp(P))+(cls ? "" : done(P) ? ' · ✔ '+esc(T("{n} đã xác nhận {t}",{n:P.ack.by, t:tm(P.ack.at)})) : ' · '+T("Chờ tổ trưởng xác nhận"))+'</small></span><i>'+T(cls ? "Xem và xác nhận" : "Xem")+'</i></button>'; };
     if(can && todo.length) return todo.map(i => one(i,"new")).join("")+(L.length>todo.length ? rest(L.filter(i => done(PL[i])), one) : "");
     return rest(L, one); }
@@ -2921,7 +2923,7 @@ const KHM = A => {
     if(D && D.inl && PL[D.id]){ if(!e.querySelector(".khb")) draw(); return; }
     if(D && D.busy) return; D = null;
     if(L.length) return show(L.find(i => !done(PL[i])) || L[0], "");
-    e.innerHTML = '<div class="khx inl"><div class="khb"><div class="kht"><h2>'+T("Kế hoạch sản xuất")+'</h2></div><div class="khmu" style="text-align:center">'+(ERR==="permission-denied" ? esc(T("Firestore từ chối. Cần mở quyền cho collection {c}.",{c:CN})) : T("Chưa có kế hoạch cho tuần này và tuần sau.")+' '+T("Đang chờ quản đốc gửi kế hoạch."))+'</div></div></div>'; }
+    e.innerHTML = '<div class="khx inl"><div class="khb"><div class="kht"><h2>'+T("Kế hoạch sản xuất")+'</h2></div><div class="khmu" style="text-align:center">'+esc(why())+'</div></div></div>'; }
   function show(id, who){ if(!PL[id]) return; D = {id, ver:PL[id].ver, who:who||"", pw:"", busy:false, inl:!!(A.tab && A.tab()==="on")}; draw(); const b = document.querySelector("#khLayer .khb"); if(b) b.scrollTop = 0; }
   function close(){ const inl = D && D.inl; D = null; if(inl) page(); const e = document.getElementById("khLayer"); if(e){ e.remove(); document.body.style.overflow = ""; } }
   function draw(){ if(!D) return; const P = PL[D.id]; if(!P) return close(); const w = D.id.slice(0,10), k = D.id.slice(11), L = ids(), ok = done(P), df = ok ? [] : diffs(P,w), pin = A.pin;
@@ -2955,12 +2957,14 @@ const KHM = A => {
   return {init, sync, bar, paint, close, count, refresh(){ if(D && D.inl && !(A.tab && A.tab()==="on") && !D.busy) D = null; sync(); paint(); if(A.tab && A.tab()==="on") page(); if(!D) return; const g = A.lang()+JSON.stringify(A.leaders(D.id.slice(11))); if(g!==SG && !D.busy && !typing()) draw(); }};
 };
 const KH_AREA = {m1:"pvc1", m2:"pvc2", m3:"pvc3", m5:"pvclg", m4:"pvctd"};   /* mã máy của app này → khu vực trong app Kế hoạch */
-const khLeads = k => { const mid = Object.keys(KH_AREA).find(m => KH_AREA[m]===k); return [...S.accounts.entries()].filter(([,a]) => a.role==="leader" && a.active && (!(a.machines||[]).length || a.machines.includes(mid))).sort((x,y) => x[1].name.localeCompare(y[1].name)).map(([id,a]) => [id, a.name]); };
+/* Máy bị xoá rồi thêm lại trong Cài đặt có mã mới: khi đó nhận theo tên máy */
+const khArea = m => { if(KH_AREA[m.id]) return KH_AREA[m.id]; const n = String(m.name||"").toLowerCase().normalize("NFC"), v = Object.values(KH_AREA), x = /logo/.test(n) ? "lg" : /tự động/.test(n) ? "td" : (n.match(/(\d+)\s*$/)||[])[1]; return x && v.find(k => k.replace(/^(pvc|cs)/,"")===x) || ""; };
+const khLeads = k => { const mids = S.cfg.machines.filter(m => khArea(m)===k).map(m => m.id); return [...S.accounts.entries()].filter(([,a]) => a.role==="leader" && a.active && (!(a.machines||[]).length || a.machines.some(m => mids.includes(m)))).sort((x,y) => x[1].name.localeCompare(y[1].name)).map(([id,a]) => [id, a.name]); };
 const KH = KHM({ pin:false,
-  tab:() => !isDevice() ? "" : S.tab==="khplan" ? "on" : "off",   /* iPad của máy: kế hoạch là một tab riêng, đứng trước Kiểm máy */
-  badge:() => { const b = document.querySelector("#tabs .khtab"); if(!b) return; const n = KH.count(), h = T("Kế hoạch")+(n ? '<span class="badge">'+n+'</span>' : ""); if(b.innerHTML!==h) b.innerHTML = h; b.classList.toggle("on", n>0); }, lang:() => S.lang, toast:toast,
+  tab:() => !S.me || !(TABS[S.me.role]||[]).includes("khplan") ? "" : S.tab==="khplan" ? "on" : "off",   /* iPad, admin, quản đốc, giám đốc: kế hoạch là tab riêng; tổ trưởng: khung đầu trang */
+  badge:() => { const b = document.querySelector("#tabs .khtab"); if(!b) return; const n = KH.count(), h = T("Kế hoạch")+(n ? '<span class="badge">'+n+'</span>' : ""); if(b.innerHTML!==h) b.innerHTML = h; b.classList.toggle("on", n>0 && isDevice()); }, lang:() => S.lang, toast:toast,
   me:() => S.me ? S.me.id+"/"+S.me.role+"/"+(S.me.machineId||"") : "",
-  areas:() => !S.me || S.me.role==="worker" ? [] : S.cfg.machines.filter(m => isDevice() ? m.id===S.me.machineId : mineM(m.id)).map(m => KH_AREA[m.id]).filter(Boolean),
+  areas:() => !S.me || S.me.role==="worker" ? [] : isMgr() || S.me.role==="director" ? Object.values(KH_AREA) : S.cfg.machines.filter(m => isDevice() ? m.id===S.me.machineId : mineM(m.id)).map(khArea).filter((k, i, l) => k && l.indexOf(k)===i),
   canAck:() => !!S.me && !S.me.dir && (S.me.role==="device" || S.me.role==="leader"),   /* quản đốc, admin, giám đốc chỉ xem */
   self:() => S.me && S.me.role==="leader" ? [S.me.id, S.me.name] : null,
   leaders:khLeads, ro:() => !!roDenyKh(),
